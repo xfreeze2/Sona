@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'">
+<title>Sona $version for Mac · design review</title>
+<style>
+:root{color-scheme:light;--bg:#f5f7fb;--ink:#131b2c;--soft:#505d73;--line:#d8dee9;--paper:#ffffff;--accent:#2553d7;--mat:#e8edf6;--glow:#d6e4ff;--shade:#253f7024}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1118;--ink:#f3f6ff;--soft:#b2bdd2;--line:#2f3544;--paper:#1a1e28;--accent:#93baff;--mat:#171b24;--glow:#1e2a44;--shade:#0008}
+*{box-sizing:border-box}
+body{margin:auto;max-width:1320px;padding:0 clamp(18px,4vw,62px);background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header,.brand,.seg,figcaption,.step,.compare-head{display:flex;align-items:center}
+header{justify-content:space-between;gap:18px;border-bottom:1px solid var(--line);padding:20px 0}
+.brand{font:700 27px/1 -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:-1px;gap:10px}
+.brand img{width:48px;border-radius:11px}
+.meta,.count,nav span{font:500 11px/1.4 ui-monospace,"SF Mono",monospace;letter-spacing:.07em;color:var(--soft)}
+header .meta{margin-right:auto;text-transform:uppercase}
+button,select{font:inherit;cursor:pointer;color:inherit;background:none;border:0;border-radius:8px}
+button:hover,select:hover{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.seg{border-radius:10px;padding:3px;background:var(--mat)}
+.seg button{font-size:13px;padding:4px 15px}
+.seg [aria-pressed=true]{background:var(--paper);box-shadow:0 1px 4px var(--shade);font-weight:600}
+main{padding:clamp(24px,4vh,56px) 0;display:grid;grid-template-columns:minmax(255px,1fr) minmax(0,2.55fr);gap:clamp(26px,5vw,80px)}
+h1,h2{font:700 clamp(38px,3.65vw,52px)/1.07 -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:-.05em;margin:8px 0 18px}
+p{margin:0 0 18px;color:var(--soft)}
+#caption{min-height:9.5em}
+nav{border-top:1px solid var(--line)}
+nav button{display:flex;align-items:center;gap:15px;text-align:left;width:100%;padding:10px 0;border-radius:0;border-bottom:1px solid var(--line);font-size:15px}
+nav button[aria-current=true],nav button[aria-current=true] span{color:var(--accent);font-weight:600}
+nav button[aria-current=true]::after{content:"→";margin-left:auto}
+figure{margin:0;min-width:0}
+.mat{display:grid;place-items:center;position:relative;width:100%;height:clamp(450px,min(70vh,52vw),720px);padding:0;overflow:hidden;background:radial-gradient(ellipse at 30% 15%,var(--glow),transparent 90%),var(--mat);border-radius:18px;cursor:zoom-in}
+.mat img{position:absolute;max-height:89%;max-width:90%;border-radius:12px;filter:drop-shadow(0 14px 18px var(--shade)) drop-shadow(0 2px 4px var(--shade))}
+.mat.lens img{border-radius:0;max-width:81%}
+figcaption{gap:8px;padding:13px 0}
+select{max-width:65%;padding:6px 6px;font-size:14px;font-weight:550}
+.step{margin-left:auto;gap:9px}
+.step button,#close{background:var(--paper);width:34px;height:34px;font-size:18px;box-shadow:0 1px 3px var(--shade)}
+.count{white-space:nowrap;margin-right:8px}
+article{padding:32px 0 48px;border-top:1px solid var(--line)}
+h2{font-size:32px}
+article section{display:grid;grid-template-columns:1fr 2.55fr;gap:clamp(26px,5vw,80px);padding:15px 0;border-bottom:1px solid var(--line)}
+h3{font-size:15px;margin:0}
+article p{max-width:76ch;margin:0;font-size:15px}
+strong{color:var(--ink);font-weight:600}
+#redesign-panel{grid-column:1/-1;min-width:0}
+.redesign{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin-top:12px}
+.pair{background:var(--mat);border-radius:14px;padding:12px}
+.pair h4{margin:0 0 10px;font-size:13px;font-weight:600;color:var(--soft);text-transform:uppercase;letter-spacing:.06em}
+.pair .cols{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pair img{width:100%;border-radius:8px;filter:drop-shadow(0 8px 12px var(--shade))}
+.pair span{font-size:11px;color:var(--soft);display:block;margin-top:4px}
+.icons{display:flex;gap:24px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.icons img{width:96px;border-radius:20px;filter:drop-shadow(0 10px 16px var(--shade))}
+dialog{width:fit-content;max-width:96vw;max-height:94vh;padding:0;border:none;border-radius:14px;background:var(--bg)}
+dialog::backdrop{background:#090807be}
+dialog img{display:block;max-width:94vw}
+#close{position:fixed;right:16px;top:14px;color:var(--ink);border-radius:50%;z-index:1}
+.compare-head{gap:10px;margin:8px 0 4px}
+#compare-btn{font-size:13px;padding:5px 12px;background:var(--paper);border:1px solid var(--line);border-radius:8px}
+#compare-btn[aria-pressed=true]{border-color:var(--accent);color:var(--accent);font-weight:600}
+@media(max-width:840px){
+  main,article section{grid-template-columns:1fr;gap:14px}
+  header .meta{display:none}header{padding:13px 0}h1{margin:0 0 10px}
+  #caption{min-height:0;font-size:15px}nav{display:flex;overflow-x:auto;scrollbar-width:thin;gap:17px}
+  nav button{white-space:nowrap;gap:6px;width:auto;font-size:14px}nav button[aria-current=true]::after{display:none}
+  .mat{height:76vw;max-height:72vh}.pair .cols{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><img src="$icon" alt="">Sona <span style="font-weight:500;color:var(--soft);font-size:15px">$version</span></div>
+  <div class="meta">Mac preview &nbsp; / &nbsp; $date</div>
+  <div class="seg" role="group" aria-label="Appearance">
+    <button id="light">Light</button><button id="dark">Dark</button>
+  </div>
+</header>
+<main>
+  <div>
+    <h1>Voice OS for your Mac.</h1>
+    <p id="caption"></p>
+    <div class="compare-head" id="compare-wrap" hidden>
+      <button type="button" id="compare-btn" aria-pressed="false">Show 1.0.1 baseline</button>
+    </div>
+    <nav id="tour" aria-label="Tour chapters"></nav>
+  </div>
+  <figure>
+    <button class="mat" id="zoom" aria-label="Enlarge current render"><img id="shot" alt=""></button>
+    <figcaption>
+      <select id="selector" aria-label="Choose a native view"></select>
+      <div class="step"><span id="count" class="count" aria-live="polite"></span>
+        <button id="prev" aria-label="Previous view">←</button><button id="next" aria-label="Next view">→</button>
+      </div>
+    </figcaption>
+  </figure>
+</main>
+<article>
+  <h2>Build notes</h2>
+  <section><h3>WhatsApp calls ($version)</h3><p>Earlier versions looked for a call in the front app. This build can also check native WhatsApp without switching windows. It looks for separate call controls twice and rejects known ringing and voice-note states. A phone icon offers notes; it never answers or records automatically. If the call can’t be confirmed again, the offer won’t start a manual recording. Detection is tested with fixtures and still needs an answered WhatsApp call on the Mac.</p></section>
+  <section><h3>Try a call</h3><p>Enable <strong>Recognize calls</strong> in Sona Settings. If paused, allow Sona under Privacy &amp; Security → Accessibility, then return and choose <strong>Check access</strong>. On an answered call, choose the phone icon → <strong>Take notes in WhatsApp…</strong> and confirm everyone agrees. With Mac audio off, only the microphone is included. Manual notes are a separate choice and must be stopped by hand.</p></section>
+  <section><h3>Visual redesign</h3><p>The cobalt groove mark, mineral-glass surfaces and quieter Thought Stream replace the original copper design. Compare six native views and the Dock icon against the saved 1.0.1 baseline below.</p>
+    <div id="redesign-panel"></div>
+  </section>
+  <section><h3>From an empty directory</h3><p>Sona is a native SwiftUI and AppKit app. One cursor-side panel handles voice and one searchable canvas holds the results. The app uses Apple frameworks and SQLite, with no external package dependencies. This page is an offline tour, not the app.</p></section>
+  <section><h3>Use an existing subscription</h3><p>AI writing can use the signed-in <strong>Grok Build CLI</strong> for proofreading, optional cleanup, translation, voice replies and structured briefs. The CLI manages sign-in and keeps session history. Build usage limits apply. A failed request never switches to the paid API.</p></section>
+  <section><h3>Checked locally</h3><p><strong>$tests offline tests passed.</strong> The signed app completed an MCP handshake, tool discovery and ping. The $size MB bundle contains arm64 and x86_64 executables targeting macOS 12.0. Signing is ad hoc for local testing.</p></section>
+  <section><h3>What you’re looking at</h3><p>All <strong>$count images</strong> come from the native views: $windows window states and $lenses floating panel states, each in light and dark. Sample text and simulated permission and connection states keep real conversations out of this file. Click an image to enlarge it or use ← and → to step through the tour. Toggle <strong>Show 1.0.1 baseline</strong> on comparison scenes when touring.</p></section>
+  <section><h3>On the Mac</h3><p>Apple Speech transcribes audio on device where supported. Grok Build receives text for writing tasks, not audio. Cloud speech and direct API writing require a separate xAI key, stored in Keychain. Sona saves text locally, not recordings. Local agents can read shared cards and may forward their content.</p></section>
+  <section><h3>Before distribution</h3><p>Test live mic and optional API access, third-party editors and undo, shortcuts, screen translation, real calls, screen sharing, Intel and Monterey. Mac audio requires macOS 13+. <strong>Use Presentation mode</strong> before sharing a display. Developer ID signing and notarization are still required.</p></section>
+</article>
+<dialog id="full" aria-label="Enlarged native render"><button id="close" aria-label="Close enlarged view">×</button><img id="large" alt=""></dialog>
+<script>
+const byID = id => document.getElementById(id);
+const chapters = $chapters, frames = $frames, comparison = $comparison;
+const beforeFrames = $before_frames, beforeIcon = "$before_icon", hasBefore = $has_before;
+const selector = byID('selector'), tour = byID('tour'), shot = byID('shot'), full = byID('full');
+const slides = [];
+let index = 0, mode = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+let showBefore = false;
+if (hasBefore) {
+  byID('compare-wrap').hidden = false;
+  const labels = {stream: 'Thought Stream', welcome: 'Welcome', settings: 'Settings',
+    'lens-dictation': 'Lens · dictation', 'lens-translation': 'Lens · translation', brief: 'Call brief'};
+  const panel = byID('redesign-panel');
+  const icons = document.createElement('div');
+  icons.className = 'icons';
+  if (beforeIcon) {
+    icons.innerHTML = '<div><span>1.0.1</span><img src="' + beforeIcon + '" alt="Sona 1.0.1 icon"></div>' +
+      '<div><span>' + '$version' + '</span><img src="' + '$icon' + '" alt="Sona ' + '$version' + ' icon"></div>';
+    panel.append(icons);
+  }
+  const grid = document.createElement('div');
+  grid.className = 'redesign';
+  for (const key of comparison) {
+    if (!beforeFrames[key]) continue;
+    const pair = document.createElement('div');
+    pair.className = 'pair';
+    pair.innerHTML = '<h4>' + (labels[key] || key) + '</h4><div class="cols">' +
+      '<div><img src="' + beforeFrames[key].dark + '" alt="Before dark"><span>1.0.1 · dark</span></div>' +
+      '<div><img src="' + frames[key].dark + '" alt="After dark"><span>' + '$version' + ' · dark</span></div></div>';
+    grid.append(pair);
+  }
+  panel.append(grid);
+}
+chapters.forEach(([name,description,items], chapter) => {
+  const first = slides.length, button = document.createElement('button'), group = document.createElement('optgroup');
+  button.innerHTML = '<span>' + String(chapter + 1).padStart(2,'0') + '</span>' + name;
+  button.onclick = () => show(first);
+  tour.append(button);
+  group.label = name;
+  for (const [key,label] of items) {
+    group.append(new Option(label, slides.length));
+    slides.push({key,label,chapter,description});
+  }
+  selector.append(group);
+});
+function frameFor(key) {
+  if (showBefore && beforeFrames[key] && beforeFrames[key][mode]) return beforeFrames[key][mode];
+  return frames[key][mode];
+}
+function show(at) {
+  index = (at + slides.length) % slides.length;
+  const {key,label,chapter,description} = slides[index];
+  selector.value = index;
+  byID('count').textContent = (index + 1) + ' / ' + slides.length;
+  byID('caption').textContent = description;
+  const canCompare = hasBefore && comparison.includes(key);
+  byID('compare-btn').hidden = !canCompare;
+  for (const [i,button] of Array.from(tour.children).entries()) button.setAttribute('aria-current',i === chapter);
+  if (tour.scrollWidth > tour.clientWidth) tour.scrollLeft = tour.children[chapter].offsetLeft - tour.firstChild.offsetLeft;
+  document.documentElement.dataset.theme = mode;
+  for (const theme of ['light','dark']) byID(theme).setAttribute('aria-pressed',theme === mode);
+  byID('zoom').classList.toggle('lens',key.startsWith('lens-'));
+  const tag = showBefore && canCompare ? ' (1.0.1 baseline)' : '';
+  shot.alt = label + ', ' + mode + ' appearance' + tag;
+  shot.src = frameFor(key);
+}
+if (hasBefore) {
+  byID('compare-btn').onclick = () => {
+    showBefore = !showBefore;
+    byID('compare-btn').setAttribute('aria-pressed', showBefore);
+    byID('compare-btn').textContent = showBefore ? 'Show ' + '$version' + ' design' : 'Show 1.0.1 baseline';
+    show(index);
+  };
+}
+for (const theme of ['light','dark']) byID(theme).onclick = () => {mode = theme; show(index)};
+selector.onchange = () => show(Number(selector.value));
+byID('prev').onclick = () => show(index - 1);
+byID('next').onclick = () => show(index + 1);
+byID('zoom').onclick = () => {
+  byID('large').alt = shot.alt;
+  byID('large').src = shot.src;
+  full.showModal();
+  full.scrollTop = 0;
+};
+full.onclick = () => full.close();
+document.addEventListener('keydown',event => {
+  if (full.open || event.target === selector || event.metaKey || event.altKey || event.ctrlKey) return;
+  if (event.key === 'ArrowLeft') show(index - 1);
+  if (event.key === 'ArrowRight') show(index + 1);
+});
+show(Math.max(0, slides.findIndex(slide => slide.key === location.hash.slice(1))));
+</script>
+</body>
+</html>

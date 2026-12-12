@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleIdentifier</key><string>app.sona.voice</string>
+    <key>CFBundleExecutable</key><string>Sona</string>
+    <key>CFBundleName</key><string>Sona</string>
+    <key>CFBundleDisplayName</key><string>Sona</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleIconFile</key><string>Sona.icns</string>
+    <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+    <key>CFBundleShortVersionString</key><string>1.1.1</string>
+    <key>CFBundleVersion</key><string>4</string>
+    <key>CFBundleDevelopmentRegion</key><string>en</string>
+    <key>LSMinimumSystemVersion</key><string>12.0</string>
+    <key>LSApplicationCategoryType</key><string>public.app-category.productivity</string>
+    <key>NSPrincipalClass</key><string>NSApplication</string>
+    <key>NSHighResolutionCapable</key><true/>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>Sona listens when you start dictation, captions or call notes. It saves text, not recordings.</string>
+    <key>NSSpeechRecognitionUsageDescription</key>
+    <string>Transcribe speech on this Mac using Apple Speech. Sona will not switch to a cloud recognizer automatically.</string>
+    <key>NSAudioCaptureUsageDescription</key>
+    <string>Include Mac audio in captions or call notes when you turn on Mac audio and start a capture.</string>
+    <key>NSScreenCaptureUsageDescription</key>
+    <string>Use Mac audio for captions and calls, or read the front window with Vision when you request translation.</string>
+    <key>NSAccessibilityUsageDescription</key>
+    <string>Recognize Control gestures, insert text, translate on request and check call controls when you enable call suggestions.</string>
+</dict>
+</plist>
